@@ -18,6 +18,7 @@
         "src/chat-dom.js",
         "src/webhook.js",
         "src/app.js",
+        "constant.js",
         "config.js",
         "index.js"
       ],

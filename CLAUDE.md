@@ -48,7 +48,7 @@ AppState = {
 
 ### Menu detection
 
-- Menu trigger and labels are constants in `config.js` (`MENU_TRIGGER`, `MENU_TAGS_LABEL`, `MENU_SPACES_LABEL`)
+- Menu trigger and labels are constants in `constant.js` (`MENU_TRIGGER`, `MENU_TAGS_LABEL`, `MENU_SPACES_LABEL`)
 - When trigger is detected, `WebhookClient.sendMenu()` sends a listing of all shortcuts and spaces
 - The trigger is excluded from tag matches so it doesn't mention users
 

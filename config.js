@@ -21,8 +21,3 @@ const TEAMS = [
   { prefix: "black", url: sheetCsvUrl("Black Members") },
   { prefix: "pink", url: sheetCsvUrl("Pink Members") },
 ];
-
-// Menu defaults
-const MENU_TRIGGER = "@menu";
-const MENU_TAGS_LABEL = "📋 Available Tags";
-const MENU_SPACES_LABEL = "📋 Available Spaces";
