@@ -6,15 +6,15 @@ A Chrome extension that expands shortcut keywords into Google Chat mentions via 
 
 ## How it works
 
-1. The extension loads 3 sheets from a public Google Sheet (CSV export):
-   - **Shortcut sheet**: maps `@keyword` → list of user IDs
-   - **Webhook sheet**: maps space ID → webhook URL
-   - **Label sheet**: configurable labels (e.g., menu trigger keyword, display text)
+1. The extension loads these sheets from a public Google Sheet (CSV export):
+   - **Shortcuts**: maps `@tag` → roles (e.g. `@blackdev` → `DEV`)
+   - **Black Members / Pink Members**: members with their Google ID and role
+   - **Webhooks**: maps space ID → webhook URL
 2. When you type a shortcut (e.g., `@dev`) and press Enter / click Send, the extension:
    - Detects all matching shortcuts in your message text
    - Sends a webhook to the current space mentioning all matched users
    - If replying in a thread, the webhook replies in the same thread
-3. Type `@menu` (configurable via Label sheet) to see all available shortcuts and spaces
+3. Type `@menu` to see all available shortcuts and spaces
 
 ## Installation
 
@@ -48,10 +48,10 @@ You have two options:
 
 The extension reads from a default Google Sheet ID in `config.js`. To use your own sheet:
 
-1. Create a new Google Sheet with **exactly 3 tabs** (names must match):
-   - **Shortcut**: col A = shortcut (e.g. `@dev`), col B = user IDs (one per line, format `userId:Name`)
-   - **Webhook**: col A = space name, col B = space ID, col C = webhook URL
-   - **Label**: col A = label name, col B = value (e.g. `menu` → `@menu`)
+1. Create a new Google Sheet with these tabs (names must match):
+   - **Shortcuts**: col A = tag (e.g. `@blackdev`), col B = roles (comma-separated), col C = Enable
+   - **Black Members** / **Pink Members**: col A = user ID, col B = display name, col C = Google ID, col D = Atlassian ID, col E = role
+   - **Webhooks**: col A = space name, col B = space ID, col C = webhook URL
 2. Publish: **File → Share → Publish to web** (CSV format)
 3. Copy the Sheet ID from the URL and update `config.js`
 4. Reload the extension at `chrome://extensions/`
@@ -62,30 +62,31 @@ The extension reads from a default Google Sheet ID in `config.js`. To use your o
 - Type `@dev` (or any configured shortcut) in the message input
 - Press **Enter** or click **Send**
 - The extension sends a webhook mentioning the matching members
-- Type `@menu` (or your custom label) to list all shortcuts and spaces
+- Type `@menu` to list all shortcuts and spaces
 
 ## Sheet format
 
-### Shortcut sheet (gid=0)
+### Shortcuts
 
-| Shortcut | Google User ID |
-|----------|----------------|
-| @dev | 123456789 (Jack)<br>987654321 (Justin) |
-| @qa | 111111111 (Jane)<br>222222222 (John) |
+The team is chosen by the tag prefix (`@black…` → Black Members, `@pink…` → Pink Members; see `TEAMS` in `config.js`).
 
-### Webhook sheet (gid=500084238)
+| Tag       | Roles                          | Enable |
+| --------- | ------------------------------ | ------ |
+| @blackall | SM, PPO, TA, DEV, QA, DESIGNER | ✔      |
+| @blackdev | DEV                            | ✔      |
+| @pinkqa   | QA                             | ✔      |
 
-| Space Name | Space ID | Webhook URL |
-|------------|----------|-------------|
-| Team Dev | AAAAAA... | https://chat.googleapis.com/... |
+### Black Members / Pink Members
 
-### Label sheet (gid=764047798)
+| User ID | Display Name | Google ID             | Atlassian ID | Role |
+| ------- | ------------ | --------------------- | ------------ | ---- |
+| jdoe    | John Doe     | 123456789012345678901 | 712020:...   | DEV  |
 
-| Label | Value |
-|-------|-------|
-| menu | @menu |
-| tags | *📋 Tags:* |
-| spaces | *📋 Spaces:* |
+### Webhooks
+
+| Space Name | Space ID  | Webhook URL                     |
+| ---------- | --------- | ------------------------------- |
+| Team Dev   | AAAAAA... | https://chat.googleapis.com/... |
 
 ## Project structure
 
@@ -98,9 +99,9 @@ src/
   app.js               # Main application logic
   chat-dom.js          # DOM interaction (find text, extract context)
   csv-parser.js        # Multi-line CSV parser
-  label-loader.js      # Loads Label sheet data
-  shortcut-loader.js   # Loads Shortcut sheet data
-  webhook-loader.js    # Loads Webhook sheet data
+  member-loader.js     # Loads Black/Pink Members sheets
+  shortcut-loader.js   # Loads Shortcuts sheet, resolves roles to members
+  webhook-loader.js    # Loads Webhooks sheet data
   webhook.js           # Webhook client (send messages to Google Chat)
 ```
 

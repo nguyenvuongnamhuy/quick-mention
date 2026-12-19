@@ -12,9 +12,9 @@
       "js": [
         "src/csv-parser.js",
         "src/app-state.js",
+        "src/member-loader.js",
         "src/shortcut-loader.js",
         "src/webhook-loader.js",
-        "src/label-loader.js",
         "src/chat-dom.js",
         "src/webhook.js",
         "src/app.js",

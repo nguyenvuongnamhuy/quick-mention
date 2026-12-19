@@ -18,41 +18,39 @@ class WebhookClient {
     const { spaceId, threadId } = context;
 
     if (!this.isConfigured(spaceId)) {
-      console.log(`[Quick Mention] Space "${spaceId}" has no webhook. Skipping menu.`);
+      console.log(
+        `[Quick Mention] Space "${spaceId}" has no webhook. Skipping menu.`,
+      );
       return false;
     }
 
     let webhookUrl = AppState.webhooks[spaceId];
 
-    const tagsLabel = AppState.labels['tags'] || '*📋 Tags:*';
-    const spacesLabel = AppState.labels['spaces'] || '*📋 Spaces:*';
-    const menuTag = AppState.labels['menu'] || '@menu';
-
     const lines = [];
-    lines.push('*' + tagsLabel + '*');
-    lines.push(`  • ${menuTag}`);
-    AppState.tagsList.forEach(t => lines.push(`  • ${t}`));
-    lines.push('');
-    lines.push('*' + spacesLabel + '*');
+    lines.push(`*${MENU_TAGS_LABEL}*`);
+    lines.push(`  • ${MENU_TRIGGER}`);
+    AppState.tagsList.forEach((t) => lines.push(`  • ${t}`));
+    lines.push("");
+    lines.push(`*${MENU_SPACES_LABEL}*`);
     AppState.spaceNames
-      .filter(n => !/\(hide\)/i.test(n))
-      .forEach(n => lines.push(`  • ${n}`));
+      .filter((n) => !/\(hide\)/i.test(n))
+      .forEach((n) => lines.push(`  • ${n}`));
 
-    const payload = { text: lines.join('\n') };
+    const payload = { text: lines.join("\n") };
 
     if (threadId) {
-      webhookUrl += '&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD';
+      webhookUrl += "&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD";
       payload.thread = {
         name: `spaces/${spaceId}/threads/${threadId}`,
       };
     }
 
-    await new Promise(r => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 100));
 
     try {
       const resp = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -64,7 +62,7 @@ class WebhookClient {
       console.log(`[Quick Mention] Menu sent.`);
       return true;
     } catch (err) {
-      console.error('[Quick Mention] Webhook menu error:', err);
+      console.error("[Quick Mention] Webhook menu error:", err);
       return false;
     }
   }
@@ -81,39 +79,39 @@ class WebhookClient {
     const { spaceId, threadId } = context;
 
     if (!this.isConfigured(spaceId)) {
-      console.log(`[Quick Mention] Space "${spaceId}" has no webhook. Skipping.`);
+      console.log(
+        `[Quick Mention] Space "${spaceId}" has no webhook. Skipping.`,
+      );
       return false;
     }
 
     let webhookUrl = AppState.webhooks[spaceId];
 
     // Build text: one line per tag
-    const lines = matches.map(m => {
-      const mentions = m.members
-        .map(mm => `<users/${mm.userId}>`)
-        .join(' ');
+    const lines = matches.map((m) => {
+      const mentions = m.members.map((mm) => `<users/${mm.userId}>`).join(" ");
       return `*${m.shortcut}:* ${mentions}`;
     });
-    const text = lines.join('\n');
+    const text = lines.join("\n");
 
     // Use text message (not card)
     const payload = { text };
 
     // If threadId present, reply in thread
     if (threadId) {
-      webhookUrl += '&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD';
+      webhookUrl += "&messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD";
       payload.thread = {
         name: `spaces/${spaceId}/threads/${threadId}`,
       };
     }
 
     // Delay 200ms so the original message is sent before the webhook
-    await new Promise(r => setTimeout(r, 200));
+    await new Promise((r) => setTimeout(r, 200));
 
     try {
       const resp = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
@@ -122,10 +120,13 @@ class WebhookClient {
         throw new Error(`HTTP ${resp.status}: ${body}`);
       }
 
-      console.log(`[Quick Mention] Webhook sent (${matches.length} tags).`, threadId ? `(reply thread ${threadId})` : '(new message)');
+      console.log(
+        `[Quick Mention] Webhook sent (${matches.length} tags).`,
+        threadId ? `(reply thread ${threadId})` : "(new message)",
+      );
       return true;
     } catch (err) {
-      console.error('[Quick Mention] Webhook error:', err);
+      console.error("[Quick Mention] Webhook error:", err);
       return false;
     }
   }

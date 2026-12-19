@@ -10,7 +10,7 @@ class CSVParser {
   static parseRows(csv) {
     const rows = [];
     let curRow = [];
-    let cur = '';
+    let cur = "";
     let inQuotes = false;
 
     for (const ch of csv) {
@@ -18,16 +18,16 @@ class CSVParser {
         inQuotes = !inQuotes;
         continue;
       }
-      if (ch === ',' && !inQuotes) {
+      if (ch === "," && !inQuotes) {
         curRow.push(cur);
-        cur = '';
+        cur = "";
         continue;
       }
-      if (ch === '\n' && !inQuotes) {
+      if (ch === "\n" && !inQuotes) {
         curRow.push(cur);
         rows.push(curRow);
         curRow = [];
-        cur = '';
+        cur = "";
         continue;
       }
       cur += ch;
@@ -39,26 +39,4 @@ class CSVParser {
     }
     return rows;
   }
-
-  /**
-   * Parse column B (members).
-   * Format: one user per line, e.g.:
-   *   123456789123456789123 (John Doe)
-   *   987654321987654321987 (Jane Smith)
-   * Extracts userId (21 digits) and name in parentheses.
-   */
-  static parseMembers(tagStr) {
-    if (!tagStr) return [];
-
-    return tagStr
-      .split('\n')
-      .map(s => s.trim())
-      .filter(s => s)
-      .map(s => {
-        const m = s.match(/(\d{21})\s*\((.+)\)/);
-        return m ? { userId: m[1], name: m[2].trim() } : null;
-      })
-      .filter(m => m !== null);
-  }
-
 }

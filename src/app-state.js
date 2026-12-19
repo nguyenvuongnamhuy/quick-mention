@@ -9,10 +9,10 @@ const AppState = {
   /** { 'spaceId': 'webhookUrl' } */
   webhooks: {},
 
-  /** { name: value } */
-  labels: {},
+  /** { teamPrefix: [{ userId, name, role }] } from the members sheets */
+  members: {},
 
-  /** List of tag shortcut names (column A from Shortcut sheet) */
+  /** List of tag shortcut names (column A from Shortcuts sheet) */
   tagsList: [],
 
   /** List of space names (column A from Webhook sheet) */
